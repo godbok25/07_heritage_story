@@ -95,7 +95,14 @@ html{background:#f8f4eb url(data:image/webp;base64,UklGRgY3AABXRUJQVlA4IHIgAAAwC
 .frame .base{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;filter:none;transition:opacity calc(.6s * var(--k,1)) ease,filter calc(.6s * var(--k,1)) ease}
 .frame .mt{position:absolute;height:auto;opacity:0;transform:scale(.96);transition:opacity calc(.6s * var(--k,1)) ease,transform calc(.7s * var(--k,1)) cubic-bezier(.2,.7,.2,1),filter calc(.6s * var(--k,1));filter:drop-shadow(0 6px 10px #0002)}
 .story[data-mode=tale] .frame .base{opacity:.16;filter:grayscale(.6)}
-.frame .mt.on{opacity:1;transform:none}
+.frame .mt.on{opacity:1;transform:none;animation:mtPop calc(1.8s * var(--k,1)) ease-in-out both}
+/* 도상이 떠오를 때: 살짝 커지며 종이에서 들렸다가 제자리로 가라앉는다 */
+@keyframes mtPop{
+  0%{opacity:0;transform:scale(.98);filter:drop-shadow(0 6px 10px #0002)}
+  25%{opacity:1}
+  45%{transform:scale(1.05);filter:drop-shadow(0 14px 18px #00000033)}
+  100%{opacity:1;transform:scale(1);filter:drop-shadow(0 6px 10px #0002)}
+}
 .frame .mt.past{opacity:.35;filter:grayscale(.5)}
 /* 표지: 글자 색 바탕이 걷히며 그림과 이야기로 바뀐다 */
 .cover{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:14px;padding:var(--navh) 16px 40px;text-align:center;color:var(--tc,#fff);background:var(--c);
@@ -125,7 +132,14 @@ html{background:#f8f4eb url(data:image/webp;base64,UklGRgY3AABXRUJQVlA4IHIgAAAwC
 .card h2{font-size:clamp(28px,4vw,40px);font-weight:900;margin:6px 0 10px}
 .card h3{font-size:17px;font-weight:600;color:var(--ink2);margin-bottom:28px}
 .card p{color:var(--ink2)}
-.card .src{display:block;margin-top:12px;font-size:13px;color:var(--ink3)}
+.card .src{display:block;font-size:13px;color:var(--ink3)}
+/* 출전과 한문 주석은 본문 아래 한 묶음으로 */
+.notes{margin-top:20px;display:grid;gap:6px}
+/* 본문 속 한문 구절 주석: 음과 글자 풀이, 뜻 */
+.gloss{margin:0;display:grid;gap:8px;font-size:13px;line-height:1.55;color:var(--ink3)}
+.gloss dt{color:var(--ink2);font-weight:600}
+.gloss dt b{font-family:var(--serif);font-weight:700;font-size:14px;margin-right:6px;color:var(--ink)}
+.gloss dd{margin:0}
 .play{margin-top:18px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font:600 15px var(--sans);cursor:pointer}
 .play[aria-pressed=true]{background:transparent;color:var(--ink)}
 
@@ -260,6 +274,39 @@ const TALES = {
 };
 
 const $ = s => document.querySelector(s);
+/* 본문에 나오는 한문 구절의 음(독음)과 글자 풀이, 뜻 */
+const GLOSS = {
+  '王祥氷鯉': ['왕상빙리', '王 성씨 왕 · 祥 상서 상 (사람 이름 왕상) · 氷 얼음 빙 · 鯉 잉어 리', '왕상이 얼음 위에서 잉어를 얻다'],
+  '孟宗泣竹': ['맹종읍죽', '孟宗 사람 이름 맹종 · 泣 울 읍 · 竹 대 죽', '맹종이 대숲에서 울다'],
+  '黃香扇枕': ['황향선침', '黃香 사람 이름 황향 · 扇 부채 선 · 枕 베개 침', '황향이 부채로 베개를 식히다'],
+  '常棣之華': ['상체지화', '常棣 산앵두나무 상체 · 之 어조사 지 · 華 꽃 화', '산앵두나무의 꽃'],
+  '脊令在原': ['척령재원', '脊令 할미새 척령 · 在 있을 재 · 原 언덕 원', '할미새가 언덕에 있다'],
+  '龍逢比干': ['용봉비간', '龍逢 관룡봉(하나라 충신) · 比干 비간(은나라 충신)', '바른말을 하다 목숨을 잃은 두 충신'],
+  '靑鳥傳信': ['청조전신', '靑 푸를 청 · 鳥 새 조 · 傳 전할 전 · 信 소식 신', '파랑새가 소식을 전하다'],
+  '人而無信': ['인이무신', '人 사람 인 · 而 말이을 이 · 無 없을 무 · 信 믿을 신', '사람으로서 믿음이 없다'],
+  '洛書': ['낙서', '洛 낙수(강 이름) 락 · 書 글 서', '낙수에서 거북이 등에 지고 나온 글'],
+  '不學禮 無以立': ['불학례 무이립', '不 아닐 불 · 學 배울 학 · 禮 예도 례 · 無 없을 무 · 以 써 이 · 立 설 립', '예를 배우지 않으면 설 수 없다'],
+  '桃園結義': ['도원결의', '桃 복숭아 도 · 園 동산 원 · 結 맺을 결 · 義 옳을 의', '복숭아 동산에서 의형제를 맺다'],
+  '關關雎鳩': ['관관저구', '關關 새 우는 소리 관관 · 雎鳩 물수리 저구', '꾸룩꾸룩 우는 물수리'],
+  '鳳凰': ['봉황', '鳳 봉새 봉(수컷) · 凰 봉황 황(암컷)', '상상 속의 상서로운 새'],
+  '伯夷叔齊': ['백이숙제', '伯夷 맏이 백이 · 叔齊 아우 숙제 (고죽국의 두 왕자)', '백이와 숙제 형제'],
+  '竹 · 꺾': ['죽', '竹 대 죽', '대나무'],
+  '子承老也': ['자승로야', '子 아들 자 · 承 받들 승 · 老 늙을 로 · 也 어조사 야', '자식이 늙은이를 받든다'],
+  '韋束之次弟也': ['위속지차제야', '韋 가죽 위 · 束 묶을 속 · 之 어조사 지 · 次 버금 차 · 弟 차례 제 · 也 어조사 야', '가죽끈으로 차례차례 감아 묶은 차례'],
+  '敬也': ['경야', '敬 공경 경 · 也 어조사 야', '공경함이다'],
+  '盡己之謂忠': ['진기지위충', '盡 다할 진 · 己 몸 기 · 之 어조사 지 · 謂 이를 위 · 忠 충성 충', '자기를 다하는 것을 忠이라 한다'],
+  '誠也': ['성야', '誠 정성 성 · 也 어조사 야', '성실함이다'],
+  '履也 所以事神致福也': ['이야 소이사신치복야', '履 밟을 리 · 所以 ~하는 바 · 事 섬길 사 · 神 귀신 신 · 致 이를 치 · 福 복 복', '밟아 행하는 것이니, 신을 섬겨 복을 얻는 것이다'],
+  '己之威儀也': ['기지위의야', '己 몸 기 · 之 어조사 지 · 威 위엄 위 · 儀 거동 의 · 也 어조사 야', '자신의 위엄 있는 몸가짐이다'],
+  '仄也': ['측야', '仄 기울 측 · 也 어조사 야', '모서리다 (기울어진 가장자리)'],
+  '辱也': ['욕야', '辱 욕될 욕 · 也 어조사 야', '욕됨이다'],
+  '人不可以無恥': ['인불가이무치', '人 사람 인 · 不 아닐 불 · 可以 ~할 수 있다 · 無 없을 무 · 恥 부끄러울 치', '사람은 부끄러움이 없어서는 안 된다'],
+  '百世淸風': ['백세청풍', '百 일백 백 · 世 인간 세 · 淸 맑을 청 · 風 바람 풍', '오랜 세월 변치 않는 맑은 바람, 곧 높은 절개'],
+};
+const glossHTML = (p, title = '') => {   // 제목에 이미 나온 구절은 한자·음과 뜻 없이 글자 풀이만
+  const hit = Object.keys(GLOSS).filter(k => p.includes(k) || title.includes(k));
+  return hit.length ? `<dl class="gloss">${hit.map(k => `<div>${title.includes(k) ? '' : `<dt><b>${k.split(' ·')[0]}</b>${GLOSS[k][0]}</dt>`}<dd>${GLOSS[k][1]}</dd>${title.includes(k) ? '' : `<dd>뜻 · ${GLOSS[k][2]}</dd>`}</div>`).join('')}</dl>` : '';
+};
 /* 이미지 경로: 한 파일 HTML에서는 IMG에 넣어 둔 데이터를 쓴다 */
 const SRC = n => (typeof IMG !== 'undefined' && IMG[n]) || 'img/' + n;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -289,7 +336,7 @@ $('#stories').outerHTML = V.map(v => {
     <div class="dots" aria-label="이야기 단계">${T.steps.map((s, i) => `<button type="button" data-i="${i}" aria-label="${s.t || '다시 ' + v.h + ' 글자'}"></button>`).join('')}</div>
     <div class="ctl"><button type="button" class="playBtn" aria-pressed="true">■ 멈춤</button><button type="button" class="speedBtn" title="재생 속도 바꾸기">속도 1×</button><button type="button" class="homeBtn">처음으로</button></div>
     <div class="cards" aria-live="polite">${T.steps.map((s, i) => `<article class="card" data-i="${i}">
-      ${s.t ? `<h2>${s.t}</h2>` : ''}${s.s ? `<h3>${s.s}</h3>` : ''}<p>${s.p}${s.src ? `<span class="src">${s.src}</span>` : ''}</p></article>`).join('')}</div>
+      ${s.t ? `<h2>${s.t}</h2>` : ''}${s.s ? `<h3>${s.s}</h3>` : ''}<p>${s.p}</p>${(s.src || glossHTML(s.p, s.s || '')) ? `<div class="notes">${s.src ? `<span class="src">${s.src}</span>` : ''}${glossHTML(s.p, s.s || '')}</div>` : ''}</article>`).join('')}</div>
   </div>
 </section>`;
 }).join('\n');
